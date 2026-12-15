@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_bg">#1B0D10</color>
+    <color name="surface">#2C151A</color>
+    <color name="surface_high">#3A1B21</color>
+    <color name="input_bg">#33171D</color>
+    <color name="accent">#F6C6C0</color>
+    <color name="on_accent">#3B1017</color>
+    <color name="text_primary">#FFF4F1</color>
+    <color name="text_secondary">#D9B9B7</color>
+    <color name="text_hint">#A98B89</color>
+    <color name="danger">#FF9A94</color>
+    <color name="danger_bg">#3D1B1F</color>
+    <color name="ic_launcher_bg">#4B1018</color>
+</resources>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (United States). Portuguese (Brazil) is the default in values/strings.xml. -->
+<resources>
+    <string name="app_name">Trackd</string>
+    <string name="main_subtitle">Focus on what you\'re enjoying right now.</string>
+
+    <!-- Filters and navigation -->
+    <string name="filter_active">Active</string>
+    <string name="filter_backlog">Backlog</string>
+    <string name="filter_completed">Completed</string>
+    <string name="nav_back">‹ Back</string>
+
+    <!-- Categories -->
+    <string name="category_books">Books</string>
+    <string name="category_books_singular">Book</string>
+    <string name="category_games">Games</string>
+    <string name="category_games_singular">Game</string>
+    <string name="category_movies">Movies</string>
+    <string name="category_movies_singular">Movie</string>
+    <string name="category_series">Series</string>
+    <string name="category_series_singular">Series</string>
+    <string name="category_podcasts">Podcasts</string>
+    <string name="category_podcasts_singular">Podcast</string>
+
+    <!-- Progress units -->
+    <string name="unit_pages_label">Pages</string>
+    <string name="unit_pages_amount">pages</string>
+    <string name="unit_minutes_label">Minutes</string>
+    <string name="unit_minutes_amount">minutes</string>
+    <string name="unit_episodes_label">Episodes</string>
+    <string name="unit_episodes_amount">episodes</string>
+    <string name="unit_percent_label">Percentage</string>
+    <string name="unit_percent_amount" formatted="false">%</string>
+
+    <!-- Progress subtitles -->
+    <string name="abbrev_pages">pp.</string>
+    <string name="abbrev_episodes">eps.</string>
+    <string name="list_subtitle">%1$s · %2$s</string>
+
+    <!-- Form validation -->
+    <string name="validation_empty_title">Give this media a title.</string>
+    <string name="validation_title_too_long">The title can have at most 120 characters.</string>
+    <string name="validation_total_not_positive">Total must be greater than zero.</string>
+    <string name="validation_current_negative">Progress can\'t be negative.</string>
+    <string name="validation_current_above_total">Progress can\'t exceed the total.</string>
+    <string name="validation_step_not_positive">Step must be greater than zero.</string>
+    <string name="validation_step_above_total">Step can\'t be greater than the total.</string>
+
+    <string name="empty_active_title">Nothing active right now</string>
+    <string name="empty_active_hint">Tap + to start a new item.</string>
+    <string name="empty_backlog_title">Backlog is empty</string>
+    <string name="empty_backlog_hint">Tap + to save something for later.</string>
+    <string name="empty_completed_title">Nothing completed yet</string>
+    <string name="empty_completed_hint">When you finish something, it shows up here.</string>
+
+    <string name="add_media">Add media</string>
+    <string name="form_new_title">New media</string>
+    <string name="form_edit_title">Edit media</string>
+
+    <string name="cover_pick">Choose cover</string>
+    <string name="cover_change">Change cover</string>
+    <string name="cover_remove">Remove</string>
+    <string name="cover_hint">Image from your gallery (optional). Cropped to 3:4 automatically.</string>
+    <string name="cover_cd">Cover</string>
+
+    <string name="field_title">Title</string>
+    <string name="field_title_hint">E.g. The Name of the Wind</string>
+    <string name="field_category">Category</string>
+    <string name="field_unit">Unit</string>
+    <string name="form_total_label">Total (%1$s)</string>
+    <string name="field_current">Current progress</string>
+    <string name="field_step">Step (−/+)</string>
+    <string name="field_step_hint">How far the −/+ buttons move in the widget.</string>
+    <string name="check_active">Add to active items</string>
+    <string name="check_active_hint">Shows up in the widget right away.</string>
+    <string name="check_active_full">Limit of 4 active items reached. This item goes to the backlog.</string>
+
+    <string name="save_new">Add</string>
+    <string name="save_edit">Save changes</string>
+    <string name="action_section">Actions</string>
+    <string name="action_start">Start now</string>
+    <string name="action_complete">Complete</string>
+    <string name="action_backlog">Move to backlog</string>
+    <string name="action_reopen">Reopen in backlog</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="dialog_delete_title">Delete media?</string>
+    <string name="dialog_delete_message">The item and its cover will be deleted. This action can\'t be undone.</string>
+    <string name="dialog_limit_title">Active limit</string>
+    <string name="dialog_limit_message">You already have 4 active items. Complete one or move another back to the backlog to start this one.</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_delete">Delete</string>
+
+    <string name="cover_load_error">Couldn\'t load that image.</string>
+    <string name="cover_save_error">Media saved, but the cover couldn\'t be used.</string>
+    <string name="save_error">Couldn\'t save. Try again.</string>
+    <string name="item_not_found">Media not found.</string>
+
+    <!-- Widget -->
+    <string name="widget_label">Trackd — Active</string>
+    <string name="widget_description">Shows what you\'re enjoying right now, with quick progress adjustments.</string>
+    <string name="widget_active_singular">active</string>
+    <string name="widget_active_plural">active</string>
+    <string name="widget_empty">Nothing active. Tap + to get started.</string>
+    <string name="widget_cd_palette">Customize widget</string>
+    <string name="widget_cd_add">Add media</string>
+    <string name="widget_cd_minus">Decrease progress</string>
+    <string name="widget_cd_plus">Increase progress</string>
+
+    <!-- Widget customization -->
+    <string name="config_title">Customize widget</string>
+    <string name="config_preview_label">Preview</string>
+    <string name="config_presets">Style</string>
+    <string name="config_background">Background color</string>
+    <string name="config_accent">Accent color</string>
+    <string name="config_custom">Custom…</string>
+    <string name="config_opacity">Transparency</string>
+    <string name="config_text_color">Text</string>
+    <string name="config_tone_auto">Auto</string>
+    <string name="config_tone_light">Light</string>
+    <string name="config_tone_dark">Dark</string>
+    <string name="config_save">Save</string>
+    <string name="config_cancel">Cancel</string>
+    <string name="config_saved">Appearance saved.</string>
+
+    <!-- Presets and sample items for the preview -->
+    <string name="preset_wine">Wine</string>
+    <string name="preset_graphite">Graphite</string>
+    <string name="preset_blue">Blue</string>
+    <string name="preset_green">Green</string>
+    <string name="preset_rose">Rosé</string>
+    <string name="preset_paper">Paper</string>
+    <string name="sample_book_title">The Name of the Wind</string>
+    <string name="sample_movie_title">Dune: Part Two</string>
+
+    <!-- Color picker -->
+    <string name="color_picker_title">Pick a color</string>
+    <string name="color_picker_hue">Hue</string>
+    <string name="color_picker_saturation">Saturation</string>
+    <string name="color_picker_brightness">Brightness</string>
+    <string name="color_picker_hex">Hex</string>
+    <string name="color_picker_ok">OK</string>
+</resources>
