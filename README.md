@@ -1,207 +1,177 @@
 # Trackd
 
-**Seu backlog de mídias, direto na tela inicial.**
+**Your media backlog, right on your home screen.**
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![No AndroidX](https://img.shields.io/badge/AndroidX-none-161618)](#arquitetura)
-[![Release APK](https://img.shields.io/badge/release%20APK-~96%20KB-F2F2F2)](#como-compilar)
+[![No AndroidX](https://img.shields.io/badge/AndroidX-none-161618)](#architecture)
+[![Release APK](https://img.shields.io/badge/release%20APK-~96%20KB-F2F2F2)](#installation)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Português (BR) · [English](README.en.md)**
-
-Trackd é um app Android nativo e **100% offline** para acompanhar o que você está consumindo
-agora — livros, jogos e séries — com um **widget interativo de tela inicial**
-para ajustar o progresso sem abrir o app.
+Trackd is a native, **100% offline** Android app to track what you're enjoying right now —
+books, games and series — with an **interactive home-screen widget** to
+adjust progress without opening the app.
 
 ---
 
-## Sumário
+## Table of contents
 
-- [Destaques](#destaques)
-- [Funcionalidades](#funcionalidades)
+- [Highlights](#highlights)
+- [Features](#features)
   - [App](#app)
-  - [Regras de progresso](#regras-de-progresso)
+  - [Progress rules](#progress-rules)
   - [Widget](#widget)
-  - [Personalização por widget](#personalização-por-widget)
-  - [Idiomas](#idiomas)
-- [Privacidade e leveza](#privacidade-e-leveza)
-- [Arquitetura](#arquitetura)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Como compilar](#como-compilar)
-- [Testes e qualidade](#testes-e-qualidade)
-- [Instalação e assinatura](#instalação-e-assinatura)
-- [Limitações conhecidas](#limitações-conhecidas)
-- [Licença](#licença)
+  - [Per-widget customization](#per-widget-customization)
+  - [Languages](#languages)
+- [Privacy and footprint](#privacy-and-footprint)
+- [Architecture](#architecture)
+- [Repository layout](#repository-layout)
+- [Build](#build)
+- [Tests and quality](#tests-and-quality)
+- [Installation](#installation)
+- [License](#license)
 
 ---
 
-## Destaques
+## Highlights
 
-- **Offline de verdade**: sem login, nuvem, anúncios, APIs ou permissão de internet.
-- **Sem dependências em runtime**: só Kotlin + SDK do Android (Views/XML, `SQLiteOpenHelper`,
-  `SharedPreferences`, `RemoteViews`). Sem AndroidX, Compose, Room, Hilt ou Coil.
-- **Widget interativo e adaptativo**: 1 coluna com linhas completas ou 2 a 4 colunas em grade
-  compacta priorizando capas, além de resumo por categoria, com botões `−/+` que gravam direto
-  no banco.
-- **Personalização por widget**: 6 estilos prontos, cor de fundo e destaque, transparência e
-  tom do texto, com prévia ao vivo.
-- **Visual escuro**: app em cinza/preto com texto branco e ícone adaptativo nas mesmas cores.
-- **Leve**: APK release com R8 em torno de **96 KB**.
-- **Bilíngue**: português (padrão) e inglês.
+- **Truly offline**: no login, cloud, ads, APIs or internet permission.
+- **No runtime dependencies**: just Kotlin + the Android SDK (Views/XML, `SQLiteOpenHelper`,
+  `SharedPreferences`, `RemoteViews`). No AndroidX, Compose, Room, Hilt or Coil.
+- **Interactive, adaptive widget**: 1 full-row column or 2 to 4 cover-first compact grid
+  columns, plus a per-category summary, with `−/+` buttons that write straight to the database.
+- **Per-widget customization**: 6 ready-made styles, background and accent colors,
+  transparency and text tone, with a live preview.
+- **Dark look**: near-black/gray app with white text and a matching adaptive icon.
+- **Tiny**: R8 release APK around **96 KB**.
+- **Bilingual**: Portuguese (default) and English.
 
-## Funcionalidades
+## Features
 
 ### App
 
-- **Ativos / Backlog / Concluídos**: três filtros na tela principal com lista de capas, título,
-  subtítulo (categoria + progresso) e barra de progresso.
-- **Catálogo manual**: título, categoria (3 fixas), unidade de progresso, total, progresso
-  atual, passo dos botões `−/+` e capa opcional.
-- **Categorias**: Livros (`páginas`), Jogos (`minutos`) e Séries (`episódios`). Também é
-  possível usar `porcentagem` em qualquer uma.
-- **Migração da v1.0.0**: ao atualizar, itens das antigas categorias Filmes e Podcasts são
-  excluídos do banco (banco v2) junto com suas capas.
-- **Capas**: imagem escolhida da galeria pelo seletor do sistema (sem permissão de
-  armazenamento), recortada em 3:4 e salva como PNG 384×512 com cantos arredondados em
-  `filesDir/covers`. Sem capa, o app gera um marcador com a inicial do título e a cor da
-  categoria.
-- **Ações de status**: iniciar agora, concluir, voltar ao backlog, reabrir no backlog
-  (progresso 0) e excluir (remove também a capa).
+- **Active / Backlog / Completed**: three filters on the main screen with covers, title,
+  subtitle (category + progress) and progress bar.
+- **Manual catalog**: title, category (3 fixed), progress unit, total, current progress,
+  `−/+` step and an optional cover.
+- **Categories**: Books (`pages`), Games (`minutes`) and Series (`episodes`). Any category
+  can also use `percentage`.
+- **Migration from v1.0.0**: on upgrade, items in the old Movies and Podcasts categories are
+  deleted from the database (schema v2) together with their covers.
+- **Covers**: picked from the gallery through the system picker (no storage permission),
+  center-cropped to 3:4 and saved as a 384×512 PNG with rounded corners under
+  `filesDir/covers`. Without a cover, the app draws a placeholder with the title's initial
+  and the category color.
+- **Status actions**: start now, complete, move to backlog, reopen in backlog (progress 0)
+  and delete (also removes the cover).
 
-### Regras de progresso
+### Progress rules
 
-| Regra | Comportamento |
+| Rule | Behavior |
 |---|---|
-| Limite de ativos | No máximo **4**. Ao criar ou iniciar um 5º item, ele vai para o backlog e o app avisa. |
-| Percentual | Arredondado para **baixo**; só chega a 100% quando `atual >= total`. |
-| Botões `−/+` | Aplicam o passo do item (`atual ± passo`), sempre limitado entre `0` e o total. |
-| 100% | O item **continua ativo** até você tocar em “Concluir”. |
-| Reabrir | Volta para o backlog com progresso `0`. |
+| Active limit | At most **4**. Creating or starting a 5th item moves it to the backlog and the app warns you. |
+| Percentage | **Floored**; only reaches 100% when `current >= total`. |
+| `−/+` buttons | Apply the item's step (`current ± step`), always clamped between `0` and the total. |
+| 100% | The item **stays active** until you tap "Complete". |
+| Reopen | Goes back to the backlog with progress `0`. |
 
-As regras ficam em `ProgressRules`, uma classe sem dependências do Android, coberta por testes
-JVM.
+The rules live in `ProgressRules`, a plain Kotlin object with no Android APIs, covered by JVM
+tests.
 
 ### Widget
 
-- Mostra a contagem de ativos, estado vazio e um rodapé com a contagem de ativos por categoria
-  (Livros, Jogos e Séries).
-- **Layout responsivo** (`WidgetRenderer.planFor`):
-  - **1 coluna**: linhas completas com capa, título, subtítulo, barra e botões `−/+`.
-  - **2 a 4 colunas**: grade compacta em que a **capa é a protagonista**; o título some em
-    colunas estreitas, a barra vira uma versão fina ao lado da porcentagem e, em células mais
-    estreitas ainda, fica só a porcentagem. O cabeçalho é ocultado quando isso libera espaço
-    para mais uma linha da grade (ex.: os 4 ativos em 2×2 num widget 2×2).
-  - O rodapé só aparece quando sobra altura; o contador sempre mostra o total de ativos.
-- **Adaptativo**: colunas, linhas, cabeçalho e rodapé dependem da largura e da altura
-  disponíveis (redimensionável na horizontal e na vertical). Em tamanho desconhecido mostra
-  todos os itens em 1 coluna.
-- **Interativo sem abrir o app**:
-  - `−/+` ajustam o progresso direto no SQLite e atualizam o widget;
-  - tocar na linha ou na célula abre o formulário daquele item;
-  - `+` abre o cadastro rápido e a paleta abre a personalização daquele widget (quando o
-    cabeçalho está visível).
-- **Multi-widget**: cada widget tem sua própria configuração, identificada pelo `appWidgetId`.
+- Shows the active count, an empty state and a footer with active items per category
+  (Books, Games and Series).
+- **Responsive layout** (`WidgetRenderer.planFor`):
+  - **1 column**: full rows with cover, title, subtitle, bar and `−/+` buttons.
+  - **2 to 4 columns**: compact grid where the **cover is the star**; the title disappears on
+    narrow columns, the bar becomes a thin version next to the percentage and, on even
+    narrower cells, only the percentage remains. The header is hidden when that frees room
+    for one more grid row (e.g. all 4 active items in 2×2 on a 2×2 widget).
+  - The footer only appears when there is height to spare; the counter always shows the total
+    number of active items.
+- **Adaptive**: columns, rows, header and footer depend on available width and height
+  (resizable horizontally and vertically). With unknown size it shows every item in 1 column.
+- **Interactive without opening the app**:
+  - `−/+` adjust progress directly in SQLite and refresh the widget;
+  - tapping a row or cell opens that item's form;
+  - `+` opens quick add and the palette opens customization for that widget (when the header
+    is visible).
+- **Multi-widget**: each widget keeps its own configuration keyed by `appWidgetId`.
 
-### Personalização por widget
+### Per-widget customization
 
-Configuração salva por `appWidgetId` em `SharedPreferences`:
+Stored per `appWidgetId` in `SharedPreferences`:
 
-- **6 estilos prontos**:
+- **6 presets**: Wine (default, `#4B1018` / `#F6C6C0`), Graphite (`#1E1F22` / `#9AD1FF`),
+  Blue (`#10233F` / `#8FC7FF`), Green (`#173327` / `#A8E6B8`), Rosé (`#F3D7D6` / `#9C3D58`)
+  and Paper (`#F3EFE7` / `#2F5D50`).
+- **Background and accent colors**: quick swatches plus a custom HSV picker with a hex field.
+- **Transparency**: 0% to 100%, applied as alpha only (no blur).
+- **Text**: Auto (computed contrast), Light or Dark.
+- **Live preview**: the configuration screen renders the widget with the same `WidgetRenderer`
+  as the real widget; when there are no active items yet it uses sample items.
 
-  | Estilo | Fundo | Destaque |
-  |---|---|---|
-  | Vinho (padrão) | `#4B1018` | `#F6C6C0` |
-  | Grafite | `#1E1F22` | `#9AD1FF` |
-  | Azul | `#10233F` | `#8FC7FF` |
-  | Verde | `#173327` | `#A8E6B8` |
-  | Rosé | `#F3D7D6` | `#9C3D58` |
-  | Papel | `#F3EFE7` | `#2F5D50` |
+### Languages
 
-- **Cor de fundo e de destaque**: atalhos de cores + seletor HSV com campo hexadecimal próprio.
-- **Transparência**: de 0% a 100%, aplicada só como alfa (sem blur).
-- **Texto**: Automático (contraste calculado), Claro ou Escuro.
-- **Prévia ao vivo**: a tela de configuração renderiza o widget com o mesmo `WidgetRenderer`
-  do widget real; se ainda não houver itens ativos, usa itens de exemplo.
+- Every visible string (app and widget) comes from string resources.
+- **Portuguese (pt-BR)** is the default in `app/src/main/res/values/strings.xml`.
+- **English** lives in `app/src/main/res/values-en/strings.xml`.
+- The system picks by device language; any other language falls back to Portuguese.
+- Changing the system language re-renders widgets (`ACTION_LOCALE_CHANGED`).
+- To add a language, create `app/src/main/res/values-<code>/strings.xml` with the same
+  110 keys.
 
-### Idiomas
+## Privacy and footprint
 
-- Todo texto visível (app e widget) vem de recursos de string.
-- **Português (pt-BR)** é o padrão em `app/src/main/res/values/strings.xml`.
-- **Inglês** fica em `app/src/main/res/values-en/strings.xml`.
-- O sistema escolhe pelo idioma do aparelho; qualquer outro idioma cai no português.
-- Ao mudar o idioma do sistema, o widget é re-renderizado (`ACTION_LOCALE_CHANGED`).
-- Para adicionar um idioma, crie `app/src/main/res/values-<código>/strings.xml` com as
-  mesmas 110 chaves.
-
-## Privacidade e leveza
-
-| Item | Configuração |
+| Item | Setting |
 |---|---|
-| Permissões | Nenhuma — nem `INTERNET` |
-| Backup em nuvem | Desligado (`allowBackup=false`, `fullBackupContent=false`) |
-| Transferência entre aparelhos | Bloqueada via `res/xml/data_extraction_rules.xml` |
-| Conta / login | Inexistente |
-| Bibliotecas em runtime | Nenhuma além da Kotlin stdlib |
-| Dados | SQLite local (`trackd.db`), capas em `filesDir/covers`, preferências locais |
+| Permissions | None — not even `INTERNET` |
+| Cloud backup | Off (`allowBackup=false`, `fullBackupContent=false`) |
+| Device-to-device transfer | Blocked via `res/xml/data_extraction_rules.xml` |
+| Account / login | None |
+| Runtime libraries | None beyond the Kotlin stdlib |
+| Data | Local SQLite (`trackd.db`), covers under `filesDir/covers`, local preferences |
 
-## Arquitetura
+## Architecture
 
 ```
-┌──────────────────────────────┐        ┌──────────────────────────────┐
-│ Activities / Widget receivers│        │ WidgetConfigActivity         │
-│ MainActivity, ItemFormActivity│       │ (prévia ao vivo + tema)      │
-└──────────────┬───────────────┘        └──────────────┬───────────────┘
-               │                                        │
-               ▼                                        ▼
-        ┌──────────────────────────────────────────────────────┐
-        │                    AppGraph (TrackdApp)              │
-        │   ExecutorService único ("trackd-io") + Handler main │
-        │   repository · coverStore                            │
-        └──────────────┬───────────────────────┬───────────────┘
-                       │                       │
-                       ▼                       ▼
-            ┌─────────────────────┐   ┌──────────────────┐
-            │  TrackdRepository   │   │    CoverStore    │
-            │  fonte única de     │   │ PNGs 3:4, LRU,   │
-            │  escrita            │   │ placeholders     │
-            └──────────┬──────────┘   └──────────────────┘
-                       │
-          ┌────────────┴────────────┐
-          ▼                         ▼
-  ┌───────────────┐       ┌────────────────────┐
-  │ TrackdDbHelper│       │   WidgetUpdater    │
-  │  SQLite       │       │        │           │
-  └───────────────┘       │        ▼           │
-                          │  WidgetRenderer    │
-                          │  WidgetBitmaps     │
-                          │  WidgetConfigStore │
-                          │        │           │
-                          │        ▼           │
-                          │  RemoteViews       │
-                          └────────────────────┘
+Activities / widget receivers ──► AppGraph (TrackdApp)
+                                  single IO executor ("trackd-io") + main Handler
+                                  repository · coverStore
+                                        │
+                 ┌──────────────────────┴──────────────────────┐
+                 ▼                                             ▼
+        TrackdRepository                               CoverStore
+        single write path                             3:4 PNGs, LRU, placeholders
+                 │
+        ┌────────┴─────────┐
+        ▼                  ▼
+  TrackdDbHelper      WidgetUpdater ──► WidgetRenderer ──► RemoteViews
+  SQLite              (all widgets)     WidgetBitmaps
+                                        WidgetConfigStore (per-widget theme)
 ```
 
-**Decisões de projeto**
+**Design decisions**
 
-- **Stack mínima**: Kotlin 2.0.21, AGP 8.7.3, Gradle 8.9, `compileSdk`/`targetSdk` 35,
-  `minSdk` 26, Java 17. Sem AndroidX — inclusive rotação e edge-to-edge são tratados com APIs
-  do SDK (`Ui.edgeToEdge`).
-- **Fonte única de escrita**: todo o CRUD passa por `TrackdRepository`, que roda na thread de
-  IO única e dispara a atualização dos widgets após cada mudança.
-- **Widget sem XML complexo**: fundo, tiles, botões, círculos e barra de progresso são bitmaps
-  pequenos gerados por `WidgetBitmaps`; linhas e grades são adicionadas dinamicamente com
-  `removeAllViews`/`addView` (`widget_row.xml` em 1 coluna, `widget_grid_row.xml` com 4 células
-  fixas em 2–4 colunas). As capas usam 120×160 px nas linhas e 84×112 px na grade.
-- **Textos do widget em `dp`**: as alturas de linha (50 dp), grade (44 dp) e rodapé (38 dp) são
-  fixas; usar `dp` evita corte quando o usuário aumenta a fonte do sistema.
-- **Tema do app**: paleta em `values/colors.xml` (quase preto/cinza com texto branco) e o mesmo
-  esquema no ícone adaptativo. O widget mantém seus próprios presets personalizáveis.
-- **Tema por widget**: `WidgetTheme.kt` concentra presets e a matemática de cor/contraste
-  (`ThemeResolver`), usada tanto no widget quanto na prévia.
-- **R8 + shrinkResources** no release remove o que não é usado.
+- **Minimal stack**: Kotlin 2.0.21, AGP 8.7.3, Gradle 8.9, `compileSdk`/`targetSdk` 35,
+  `minSdk` 26, Java 17. No AndroidX — even rotation and edge-to-edge are handled with SDK APIs
+  (`Ui.edgeToEdge`).
+- **Single write path**: every mutation goes through `TrackdRepository`, which runs on the
+  single IO thread and triggers a widget refresh after each change.
+- **Widget without heavy XML**: background, tiles, buttons, circles and progress bar are small
+  bitmaps generated by `WidgetBitmaps`; rows and grids are added dynamically via
+  `removeAllViews`/`addView` (`widget_row.xml` for 1 column, `widget_grid_row.xml` with 4 fixed
+  cells for 2–4 columns). Covers are 120×160 px in rows and 84×112 px in the grid.
+- **Widget text in `dp`**: row (50 dp), grid row (44 dp) and footer (38 dp) heights are fixed,
+  so `dp` keeps text from clipping under large system fonts.
+- **App theme**: palette in `values/colors.xml` (near-black/gray with white text) and the same
+  scheme in the adaptive icon. The widget keeps its own customizable presets.
+- **Per-widget theme**: `WidgetTheme.kt` holds presets and color/contrast math
+  (`ThemeResolver`), shared by the widget and its live preview.
+- **R8 + shrinkResources** strip unused code from the release build.
 
-## Estrutura do repositório
+## Repository layout
 
 ```text
 .
@@ -212,135 +182,111 @@ Configuração salva por `appWidgetId` em `SharedPreferences`:
 │       ├── main/
 │       │   ├── AndroidManifest.xml
 │       │   ├── java/com/jonn/trackd/
-│       │   │   ├── TrackdApp.kt              Application + AppGraph (IO única, repositório)
-│       │   │   ├── data/
-│       │   │   │   ├── Models.kt             MediaItem, categorias, unidades, status, ações
-│       │   │   │   ├── ProgressRules.kt      Percentual, passo, subtítulo e validação
-│       │   │   │   ├── TrackdDbHelper.kt     SQLite (tabela items, migração v1→v2)
-│       │   │   │   ├── TrackdRepository.kt   CRUD + regras de status + update dos widgets
-│       │   │   │   └── CoverStore.kt         Capas 3:4 em PNG, placeholders e cache LRU
-│       │   │   ├── theme/
-│       │   │   │   └── WidgetTheme.kt        Presets e matemática de cor/contraste
-│       │   │   ├── ui/
-│       │   │   │   ├── MainActivity.kt       Lista + filtros + botão flutuante +
-│       │   │   │   ├── MediaListAdapter.kt   ListView com capas assíncronas
-│       │   │   │   ├── ItemFormActivity.kt   Cadastro/edição, capa, ações e exclusão
-│       │   │   │   ├── WidgetConfigActivity.kt  Personalização com prévia ao vivo
-│       │   │   │   ├── ColorPickerDialog.kt  Seletor de cor HSV + hexadecimal
-│       │   │   │   ├── ItemText.kt           Textos localizados de itens e erros
-│       │   │   │   └── Ui.kt                 Edge-to-edge manual com insets
-│       │   │   └── widget/
-│       │   │       ├── TrackdWidgetProvider.kt  AppWidgetProvider (update, resize, idioma)
-│       │   │       ├── WidgetActionReceiver.kt  Cliques −/+ (exported=false)
-│       │   │       ├── WidgetRenderer.kt     Monta o RemoteViews (widget e prévia)
-│       │   │       ├── WidgetBitmaps.kt      Bitmaps de fundo, tiles, barra e botões
-│       │   │       ├── WidgetUpdater.kt      Atualiza todos os widgets na thread de IO
-│       │   │       └── WidgetConfigStore.kt  Tema por appWidgetId (JSON em prefs)
-│       │   └── res/
-│       │       ├── drawable/                 Fundos, ícones vetoriais, ícone adaptativo
-│       │       ├── layout/                   Telas, linhas, grade, diálogo e layouts do widget
-│       │       ├── mipmap-anydpi-v26/        Ícone adaptativo + monocromático
-│       │       ├── values/                   Cores, estilos e strings em português
-│       │       ├── values-en/                Strings em inglês
-│       │       └── xml/                      trackd_widget_info + data_extraction_rules
-│       └── test/java/com/jonn/trackd/
-│           ├── ProgressRulesTest.kt
-│           ├── WidgetThemeTest.kt
-│           └── WidgetRendererLayoutTest.kt
+│       │   │   ├── TrackdApp.kt              Application + AppGraph
+│       │   │   ├── data/                     Models, ProgressRules, DB, repository, covers
+│       │   │   ├── theme/WidgetTheme.kt      Presets and color/contrast math
+│       │   │   ├── ui/                       Activities, adapter, color picker, ItemText, insets
+│       │   │   └── widget/                   Provider, receiver, renderer, bitmaps, updater, store
+│       │   └── res/                          Layouts, drawables, values (pt), values-en, xml
+│       └── test/java/com/jonn/trackd/        ProgressRulesTest, WidgetThemeTest, WidgetRendererLayoutTest
 ├── gradle/wrapper/                           Gradle 8.9
-├── build.gradle.kts                          Plugins (AGP 8.7.3, Kotlin 2.0.21)
-├── settings.gradle.kts                       rootProject = "Trackd"
-├── gradle.properties
-├── .gitattributes / .gitignore
+├── build.gradle.kts · settings.gradle.kts · gradle.properties
+├── .gitattributes · .gitignore
 ├── LICENSE                                   MIT
-├── README.md                                 Este arquivo (pt-BR)
-└── README.en.md                              English README
+└── README.md                                 This file
 ```
 
-## Como compilar
+## Build
 
-**Requisitos**
+**Requirements**
 
 - JDK 17
-- Android SDK com `platforms;android-35` e `build-tools;35.0.0`
-- O caminho do SDK é lido de `local.properties` (não versionado):
-  `sdk.dir=C\:\\Users\\<usuario>\\AppData\\Local\\Android\\Sdk`
+- Android SDK with `platforms;android-35` and `build-tools;35.0.0`
+- SDK path in `local.properties` (not versioned):
+  `sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk`
 
-**Comandos**
+**Commands**
 
 ```powershell
-# Windows (PowerShell) — ajuste os caminhos se necessário
+# Windows (PowerShell) — adjust paths if needed
 $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot'
 
-.\gradlew.bat assembleDebug          # APK de teste instalável
-.\gradlew.bat testDebugUnitTest      # testes JVM
-.\gradlew.bat assembleRelease        # release com R8 + shrinkResources
-.\gradlew.bat lintDebug              # relatório de lint
+.\gradlew.bat assembleDebug          # installable debug APK
+.\gradlew.bat testDebugUnitTest      # JVM tests
+.\gradlew.bat assembleRelease        # release with R8 + shrinkResources
+.\gradlew.bat lintDebug              # lint report
 ```
 
-No Linux/macOS use `./gradlew` com os mesmos nomes de tarefa.
+On Linux/macOS use `./gradlew` with the same task names.
 
-**Saídas**
+**Outputs**
 
-| Variante | Arquivo | Tamanho aproximado | Observação |
+| Variant | File | Approx. size | Notes |
 |---|---|---|---|
-| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~1,0 MB | Assinado com a chave de debug; instalável |
-| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~96 KB | **Não assinado**; precisa assinar para instalar |
+| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~1.0 MB | Signed with the debug key; installable |
+| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~96 KB | **Unsigned**; sign before installing |
 
-> O release é pequeno porque não há dependências além da Kotlin stdlib e o R8 remove o que
-> não é usado. O `local.properties` e as pastas de build estão no `.gitignore`.
+## Tests and quality
 
-## Testes e qualidade
+**20 JVM tests** (JUnit 4), all passing:
 
-**20 testes JVM** (JUnit 4), todos passando:
-
-| Suíte | Testes | Cobertura |
+| Suite | Tests | Coverage |
 |---|---|---|
-| `ProgressRulesTest` | 6 | Percentual com piso e exceção em 100%, passo limitado, duração, subtítulos por unidade em pt e en, validação com erros específicos |
-| `WidgetThemeTest` | 6 | Contraste automático de texto, transparência, tom manual, cor sobre destaque, funções de cor |
-| `WidgetRendererLayoutTest` | 8 | Colunas 1–4, cabeçalho compacto em grade apertada, rodapé, corte de título/barra por largura da célula |
+| `ProgressRulesTest` | 6 | Floored percentage and 100% exception, clamped step, duration, subtitles per unit in pt and en, validation errors |
+| `WidgetThemeTest` | 6 | Auto text contrast, transparency, manual tone, color on accent, color math |
+| `WidgetRendererLayoutTest` | 8 | 1–4 columns, compact header on tight grids, footer visibility, title/bar cut-off by cell width |
 
-- `lintDebug`: **0 erros** (os avisos restantes são cosméticos — textos fixos em pt-BR,
-  sugestões de performance e atributos de API 31+).
-- `ProgressRules` é Kotlin puro, sem APIs do Android, para rodar direto na JVM.
-- O APK release foi inspecionado com `aapt2`/`dexdump`: sem permissões, componentes mantidos
-  pelo R8, `onReceive`/`onUpdate`/`onCreate` presentes e locales `pt` + `en`.
+- `lintDebug`: **0 errors** (remaining warnings are cosmetic).
+- The release APK was inspected with `aapt2`/`dexdump`: no permissions, R8-kept components,
+  `onReceive`/`onUpdate`/`onCreate` present, locales `pt` + `en`.
 
-## Instalação e assinatura
+## Installation
 
-**Debug** (já assinado):
+### Release APK (recommended)
+
+Every release ships a signed, ready-to-install APK attached to the
+[Releases page](https://github.com/jonnzitos/trackd-android/releases/latest). The latest is
+[`Trackd-1.0.1.apk`](https://github.com/jonnzitos/trackd-android/releases/download/v1.0.1/Trackd-1.0.1.apk)
+(~106 KB, Android 8.0+).
+
+1. On your phone, open the [Releases page](https://github.com/jonnzitos/trackd-android/releases/latest)
+   and download the APK.
+2. Allow installing unknown apps for the browser or file manager when prompted.
+3. Open the downloaded file and confirm the install.
+4. Add the Trackd widget from your launcher's widget picker.
+
+You can also install it over USB with adb:
+
+```powershell
+adb install -r Trackd-1.0.1.apk
+```
+
+The release APK is signed with the maintainer's debug key (for sideloading). The same key is
+used for every release, so newer versions install over older ones without uninstalling.
+
+SHA-256 of `Trackd-1.0.1.apk`:
+`8138a3c03901c29a11bae34ab7f63693414a8897462d51cfcaa8147138b9fbda`.
+
+### Debug build
 
 ```powershell
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-**Release**: o APK gerado é não assinado. Assine com sua chave antes de instalar:
+### Building and signing a release from source
+
+`assembleRelease` produces an unsigned APK. Sign it with your key before installing:
 
 ```powershell
 $bt = "$env:ANDROID_HOME\build-tools\35.0.0"
 & "$bt\zipalign.exe" -p -f 4 app-release-unsigned.apk app-release-aligned.apk
-& "$bt\apksigner.bat" sign --ks minha-chave.jks --out app-release.apk app-release-aligned.apk
+& "$bt\apksigner.bat" sign --ks my-key.jks --out app-release.apk app-release-aligned.apk
 adb install -r app-release.apk
 ```
 
-Para gerar um APK release já assinado pelo Gradle, configure `signingConfigs` em
-`app/build.gradle.kts` (não versione o `.jks` nem as senhas).
+To have Gradle produce a signed release, configure `signingConfigs` in
+`app/build.gradle.kts` (never commit the `.jks` or passwords).
 
-## Limitações conhecidas
+## License
 
-- **Não validado em aparelho/emulador neste ambiente**: não havia dispositivo conectado nem
-  emulador instalado. Foram verificados build debug/release, testes JVM, lint e inspeção do
-  APK. Vale testar manualmente em um aparelho real: adicionar/redimensionar o widget no
-  launcher, cliques `−/+`, seletor de capa e seletor de cor.
-- Itens das categorias Filmes e Podcasts criados na v1.0.0 são excluídos ao atualizar para a
-  v1.0.1 (sem backup, por escolha de privacidade).
-- O formulário preserva o que foi digitado ao girar a tela (`configChanges`); se o processo
-  for encerrado em segundo plano, edições não salvas são perdidas.
-- A interface está somente em português (pt-BR) e inglês (en).
-- A capa vem apenas da galeria (recorte central 3:4), sem busca online.
-- Não há exportação/importação de dados nem backup — por escolha de privacidade.
-- O seletor de cor próprio usa HSV + hexadecimal (sem paleta de terceiros).
-
-## Licença
-
-Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).
+Released under the **MIT License**. See [LICENSE](LICENSE).
