@@ -4,14 +4,14 @@
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![No AndroidX](https://img.shields.io/badge/AndroidX-none-4B1018)](#arquitetura)
-[![Release APK](https://img.shields.io/badge/release%20APK-~89%20KB-F6C6C0)](#como-compilar)
+[![No AndroidX](https://img.shields.io/badge/AndroidX-none-161618)](#arquitetura)
+[![Release APK](https://img.shields.io/badge/release%20APK-~96%20KB-F2F2F2)](#como-compilar)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Português (BR) · [English](README.en.md)**
 
 Trackd é um app Android nativo e **100% offline** para acompanhar o que você está consumindo
-agora — livros, jogos, filmes, séries e podcasts — com um **widget interativo de tela inicial**
+agora — livros, jogos e séries — com um **widget interativo de tela inicial**
 para ajustar o progresso sem abrir o app.
 
 ---
@@ -41,11 +41,13 @@ para ajustar o progresso sem abrir o app.
 - **Offline de verdade**: sem login, nuvem, anúncios, APIs ou permissão de internet.
 - **Sem dependências em runtime**: só Kotlin + SDK do Android (Views/XML, `SQLiteOpenHelper`,
   `SharedPreferences`, `RemoteViews`). Sem AndroidX, Compose, Room, Hilt ou Coil.
-- **Widget interativo e adaptativo**: 1 a 4 linhas + resumo por categoria, com botões `−/+`
-  que gravam direto no banco.
+- **Widget interativo e adaptativo**: 1 coluna com linhas completas ou 2 a 4 colunas em grade
+  compacta priorizando capas, além de resumo por categoria, com botões `−/+` que gravam direto
+  no banco.
 - **Personalização por widget**: 6 estilos prontos, cor de fundo e destaque, transparência e
   tom do texto, com prévia ao vivo.
-- **Leve**: APK release com R8 em torno de **89 KB**.
+- **Visual escuro**: app em cinza/preto com texto branco e ícone adaptativo nas mesmas cores.
+- **Leve**: APK release com R8 em torno de **96 KB**.
 - **Bilíngue**: português (padrão) e inglês.
 
 ## Funcionalidades
@@ -54,10 +56,12 @@ para ajustar o progresso sem abrir o app.
 
 - **Ativos / Backlog / Concluídos**: três filtros na tela principal com lista de capas, título,
   subtítulo (categoria + progresso) e barra de progresso.
-- **Catálogo manual**: título, categoria (5 fixas), unidade de progresso, total, progresso
+- **Catálogo manual**: título, categoria (3 fixas), unidade de progresso, total, progresso
   atual, passo dos botões `−/+` e capa opcional.
-- **Categorias**: Livros (`páginas`), Jogos (`minutos`), Filmes (`minutos`), Séries
-  (`episódios`) e Podcasts (`episódios`). Também é possível usar `porcentagem` em qualquer uma.
+- **Categorias**: Livros (`páginas`), Jogos (`minutos`) e Séries (`episódios`). Também é
+  possível usar `porcentagem` em qualquer uma.
+- **Migração da v1.0.0**: ao atualizar, itens das antigas categorias Filmes e Podcasts são
+  excluídos do banco (banco v2) junto com suas capas.
 - **Capas**: imagem escolhida da galeria pelo seletor do sistema (sem permissão de
   armazenamento), recortada em 3:4 e salva como PNG 384×512 com cantos arredondados em
   `filesDir/covers`. Sem capa, o app gera um marcador com a inicial do título e a cor da
@@ -80,15 +84,23 @@ JVM.
 
 ### Widget
 
-- Mostra a contagem de ativos, até **4 linhas** (capa, título, subtítulo com progresso, barra e
-  botões `−/+`), estado vazio e um rodapé com a contagem de ativos por categoria.
-- **Adaptativo**: a quantidade de linhas e a presença do rodapé dependem da altura disponível
-  (redimensionável na horizontal e na vertical). Em altura desconhecida mostra todos os itens.
+- Mostra a contagem de ativos, estado vazio e um rodapé com a contagem de ativos por categoria
+  (Livros, Jogos e Séries).
+- **Layout responsivo** (`WidgetRenderer.planFor`):
+  - **1 coluna**: linhas completas com capa, título, subtítulo, barra e botões `−/+`.
+  - **2 a 4 colunas**: grade compacta em que a **capa é a protagonista**; o título some em
+    colunas estreitas, a barra vira uma versão fina ao lado da porcentagem e, em células mais
+    estreitas ainda, fica só a porcentagem. O cabeçalho é ocultado quando isso libera espaço
+    para mais uma linha da grade (ex.: os 4 ativos em 2×2 num widget 2×2).
+  - O rodapé só aparece quando sobra altura; o contador sempre mostra o total de ativos.
+- **Adaptativo**: colunas, linhas, cabeçalho e rodapé dependem da largura e da altura
+  disponíveis (redimensionável na horizontal e na vertical). Em tamanho desconhecido mostra
+  todos os itens em 1 coluna.
 - **Interativo sem abrir o app**:
   - `−/+` ajustam o progresso direto no SQLite e atualizam o widget;
-  - tocar na linha abre o formulário daquele item;
-  - `+` abre o cadastro rápido;
-  - a paleta abre a personalização daquele widget.
+  - tocar na linha ou na célula abre o formulário daquele item;
+  - `+` abre o cadastro rápido e a paleta abre a personalização daquele widget (quando o
+    cabeçalho está visível).
 - **Multi-widget**: cada widget tem sua própria configuração, identificada pelo `appWidgetId`.
 
 ### Personalização por widget
@@ -120,7 +132,7 @@ Configuração salva por `appWidgetId` em `SharedPreferences`:
 - O sistema escolhe pelo idioma do aparelho; qualquer outro idioma cai no português.
 - Ao mudar o idioma do sistema, o widget é re-renderizado (`ACTION_LOCALE_CHANGED`).
 - Para adicionar um idioma, crie `app/src/main/res/values-<código>/strings.xml` com as
-  mesmas 114 chaves.
+  mesmas 110 chaves.
 
 ## Privacidade e leveza
 
@@ -178,10 +190,13 @@ Configuração salva por `appWidgetId` em `SharedPreferences`:
 - **Fonte única de escrita**: todo o CRUD passa por `TrackdRepository`, que roda na thread de
   IO única e dispara a atualização dos widgets após cada mudança.
 - **Widget sem XML complexo**: fundo, tiles, botões, círculos e barra de progresso são bitmaps
-  pequenos gerados por `WidgetBitmaps`; as linhas são adicionadas dinamicamente com
-  `removeAllViews`/`addView`. As capas usam 120×160 px.
-- **Textos do widget em `dp`**: as alturas de linha (50 dp) e rodapé (38 dp) são fixas; usar
-  `dp` evita corte quando o usuário aumenta a fonte do sistema.
+  pequenos gerados por `WidgetBitmaps`; linhas e grades são adicionadas dinamicamente com
+  `removeAllViews`/`addView` (`widget_row.xml` em 1 coluna, `widget_grid_row.xml` com 4 células
+  fixas em 2–4 colunas). As capas usam 120×160 px nas linhas e 84×112 px na grade.
+- **Textos do widget em `dp`**: as alturas de linha (50 dp), grade (44 dp) e rodapé (38 dp) são
+  fixas; usar `dp` evita corte quando o usuário aumenta a fonte do sistema.
+- **Tema do app**: paleta em `values/colors.xml` (quase preto/cinza com texto branco) e o mesmo
+  esquema no ícone adaptativo. O widget mantém seus próprios presets personalizáveis.
 - **Tema por widget**: `WidgetTheme.kt` concentra presets e a matemática de cor/contraste
   (`ThemeResolver`), usada tanto no widget quanto na prévia.
 - **R8 + shrinkResources** no release remove o que não é usado.
@@ -201,7 +216,7 @@ Configuração salva por `appWidgetId` em `SharedPreferences`:
 │       │   │   ├── data/
 │       │   │   │   ├── Models.kt             MediaItem, categorias, unidades, status, ações
 │       │   │   │   ├── ProgressRules.kt      Percentual, passo, subtítulo e validação
-│       │   │   │   ├── TrackdDbHelper.kt     SQLite (tabela items)
+│       │   │   │   ├── TrackdDbHelper.kt     SQLite (tabela items, migração v1→v2)
 │       │   │   │   ├── TrackdRepository.kt   CRUD + regras de status + update dos widgets
 │       │   │   │   └── CoverStore.kt         Capas 3:4 em PNG, placeholders e cache LRU
 │       │   │   ├── theme/
@@ -223,7 +238,7 @@ Configuração salva por `appWidgetId` em `SharedPreferences`:
 │       │   │       └── WidgetConfigStore.kt  Tema por appWidgetId (JSON em prefs)
 │       │   └── res/
 │       │       ├── drawable/                 Fundos, ícones vetoriais, ícone adaptativo
-│       │       ├── layout/                   Telas, linhas, diálogo e layouts do widget
+│       │       ├── layout/                   Telas, linhas, grade, diálogo e layouts do widget
 │       │       ├── mipmap-anydpi-v26/        Ícone adaptativo + monocromático
 │       │       ├── values/                   Cores, estilos e strings em português
 │       │       ├── values-en/                Strings em inglês
@@ -269,21 +284,21 @@ No Linux/macOS use `./gradlew` com os mesmos nomes de tarefa.
 
 | Variante | Arquivo | Tamanho aproximado | Observação |
 |---|---|---|---|
-| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~0,9 MB | Assinado com a chave de debug; instalável |
-| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~89 KB | **Não assinado**; precisa assinar para instalar |
+| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~1,0 MB | Assinado com a chave de debug; instalável |
+| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~96 KB | **Não assinado**; precisa assinar para instalar |
 
 > O release é pequeno porque não há dependências além da Kotlin stdlib e o R8 remove o que
 > não é usado. O `local.properties` e as pastas de build estão no `.gitignore`.
 
 ## Testes e qualidade
 
-**16 testes JVM** (JUnit 4), todos passando:
+**20 testes JVM** (JUnit 4), todos passando:
 
 | Suíte | Testes | Cobertura |
 |---|---|---|
 | `ProgressRulesTest` | 6 | Percentual com piso e exceção em 100%, passo limitado, duração, subtítulos por unidade em pt e en, validação com erros específicos |
 | `WidgetThemeTest` | 6 | Contraste automático de texto, transparência, tom manual, cor sobre destaque, funções de cor |
-| `WidgetRendererLayoutTest` | 4 | Quantas linhas e se o rodapé aparecem para cada altura disponível |
+| `WidgetRendererLayoutTest` | 8 | Colunas 1–4, cabeçalho compacto em grade apertada, rodapé, corte de título/barra por largura da célula |
 
 - `lintDebug`: **0 erros** (os avisos restantes são cosméticos — textos fixos em pt-BR,
   sugestões de performance e atributos de API 31+).
@@ -317,6 +332,8 @@ Para gerar um APK release já assinado pelo Gradle, configure `signingConfigs` e
   emulador instalado. Foram verificados build debug/release, testes JVM, lint e inspeção do
   APK. Vale testar manualmente em um aparelho real: adicionar/redimensionar o widget no
   launcher, cliques `−/+`, seletor de capa e seletor de cor.
+- Itens das categorias Filmes e Podcasts criados na v1.0.0 são excluídos ao atualizar para a
+  v1.0.1 (sem backup, por escolha de privacidade).
 - O formulário preserva o que foi digitado ao girar a tela (`configChanges`); se o processo
   for encerrado em segundo plano, edições não salvas são perdidas.
 - A interface está somente em português (pt-BR) e inglês (en).

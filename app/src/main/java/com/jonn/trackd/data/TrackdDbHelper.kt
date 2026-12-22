@@ -5,9 +5,11 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import java.io.File
 
 /** Thin SQLite wrapper. All calls must run on the single IO thread. */
 class TrackdDbHelper(context: Context) : SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
+    private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -31,7 +33,26 @@ class TrackdDbHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
         db.execSQL("CREATE INDEX idx_items_status ON $TABLE(status)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            // Movies and podcasts were removed from the catalog. Delete those
+            // items (and their cover files) instead of silently re-labeling them.
+            deleteCategory(db, "MOVIES")
+            deleteCategory(db, "PODCASTS")
+        }
+    }
+
+    private fun deleteCategory(db: SQLiteDatabase, category: String) {
+        val covers = ArrayList<String>()
+        db.query(TABLE, arrayOf("cover_file"), "category = ?", arrayOf(category), null, null, null).use { c ->
+            while (c.moveToNext()) {
+                if (!c.isNull(0)) covers.add(c.getString(0))
+            }
+        }
+        db.delete(TABLE, "category = ?", arrayOf(category))
+        val coversDir = File(appContext.filesDir, "covers")
+        covers.forEach { File(coversDir, it).delete() }
+    }
 
     fun queryByStatus(status: MediaStatus): List<MediaItem> {
         val order = when (status) {
@@ -107,7 +128,7 @@ class TrackdDbHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
 
     companion object {
         private const val DB_NAME = "trackd.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
         private const val TABLE = "items"
         private val COLUMNS = arrayOf(
             "id", "title", "category", "cover_file", "unit", "total", "current_value", "step",

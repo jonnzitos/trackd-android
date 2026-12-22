@@ -4,14 +4,14 @@
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![No AndroidX](https://img.shields.io/badge/AndroidX-none-4B1018)](#architecture)
-[![Release APK](https://img.shields.io/badge/release%20APK-~89%20KB-F6C6C0)](#build)
+[![No AndroidX](https://img.shields.io/badge/AndroidX-none-161618)](#architecture)
+[![Release APK](https://img.shields.io/badge/release%20APK-~96%20KB-F2F2F2)](#build)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[Português (BR)](README.md) · English**
 
 Trackd is a native, **100% offline** Android app to track what you're enjoying right now —
-books, games, movies, series and podcasts — with an **interactive home-screen widget** to
+books, games and series — with an **interactive home-screen widget** to
 adjust progress without opening the app.
 
 ---
@@ -41,11 +41,12 @@ adjust progress without opening the app.
 - **Truly offline**: no login, cloud, ads, APIs or internet permission.
 - **No runtime dependencies**: just Kotlin + the Android SDK (Views/XML, `SQLiteOpenHelper`,
   `SharedPreferences`, `RemoteViews`). No AndroidX, Compose, Room, Hilt or Coil.
-- **Interactive, adaptive widget**: 1 to 4 rows plus a per-category summary, with `−/+`
-  buttons that write straight to the database.
+- **Interactive, adaptive widget**: 1 full-row column or 2 to 4 cover-first compact grid
+  columns, plus a per-category summary, with `−/+` buttons that write straight to the database.
 - **Per-widget customization**: 6 ready-made styles, background and accent colors,
   transparency and text tone, with a live preview.
-- **Tiny**: R8 release APK around **89 KB**.
+- **Dark look**: near-black/gray app with white text and a matching adaptive icon.
+- **Tiny**: R8 release APK around **96 KB**.
 - **Bilingual**: Portuguese (default) and English.
 
 ## Features
@@ -54,10 +55,12 @@ adjust progress without opening the app.
 
 - **Active / Backlog / Completed**: three filters on the main screen with covers, title,
   subtitle (category + progress) and progress bar.
-- **Manual catalog**: title, category (5 fixed), progress unit, total, current progress,
+- **Manual catalog**: title, category (3 fixed), progress unit, total, current progress,
   `−/+` step and an optional cover.
-- **Categories**: Books (`pages`), Games (`minutes`), Movies (`minutes`), Series (`episodes`)
-  and Podcasts (`episodes`). Any category can also use `percentage`.
+- **Categories**: Books (`pages`), Games (`minutes`) and Series (`episodes`). Any category
+  can also use `percentage`.
+- **Migration from v1.0.0**: on upgrade, items in the old Movies and Podcasts categories are
+  deleted from the database (schema v2) together with their covers.
 - **Covers**: picked from the gallery through the system picker (no storage permission),
   center-cropped to 3:4 and saved as a 384×512 PNG with rounded corners under
   `filesDir/covers`. Without a cover, the app draws a placeholder with the title's initial
@@ -80,15 +83,23 @@ tests.
 
 ### Widget
 
-- Shows the active count, up to **4 rows** (cover, title, progress subtitle, bar and `−/+`
-  buttons), an empty state and a footer with active items per category.
-- **Adaptive**: number of rows and footer visibility depend on the available height
-  (resizable horizontally and vertically). With unknown height it shows every item.
+- Shows the active count, an empty state and a footer with active items per category
+  (Books, Games and Series).
+- **Responsive layout** (`WidgetRenderer.planFor`):
+  - **1 column**: full rows with cover, title, subtitle, bar and `−/+` buttons.
+  - **2 to 4 columns**: compact grid where the **cover is the star**; the title disappears on
+    narrow columns, the bar becomes a thin version next to the percentage and, on even
+    narrower cells, only the percentage remains. The header is hidden when that frees room
+    for one more grid row (e.g. all 4 active items in 2×2 on a 2×2 widget).
+  - The footer only appears when there is height to spare; the counter always shows the total
+    number of active items.
+- **Adaptive**: columns, rows, header and footer depend on available width and height
+  (resizable horizontally and vertically). With unknown size it shows every item in 1 column.
 - **Interactive without opening the app**:
   - `−/+` adjust progress directly in SQLite and refresh the widget;
-  - tapping a row opens that item's form;
-  - `+` opens quick add;
-  - the palette opens customization for that widget.
+  - tapping a row or cell opens that item's form;
+  - `+` opens quick add and the palette opens customization for that widget (when the header
+    is visible).
 - **Multi-widget**: each widget keeps its own configuration keyed by `appWidgetId`.
 
 ### Per-widget customization
@@ -112,7 +123,7 @@ Stored per `appWidgetId` in `SharedPreferences`:
 - The system picks by device language; any other language falls back to Portuguese.
 - Changing the system language re-renders widgets (`ACTION_LOCALE_CHANGED`).
 - To add a language, create `app/src/main/res/values-<code>/strings.xml` with the same
-  114 keys.
+  110 keys.
 
 ## Privacy and footprint
 
@@ -152,10 +163,13 @@ Activities / widget receivers ──► AppGraph (TrackdApp)
 - **Single write path**: every mutation goes through `TrackdRepository`, which runs on the
   single IO thread and triggers a widget refresh after each change.
 - **Widget without heavy XML**: background, tiles, buttons, circles and progress bar are small
-  bitmaps generated by `WidgetBitmaps`; rows are added dynamically via
-  `removeAllViews`/`addView`. Covers are 120×160 px.
-- **Widget text in `dp`**: row (50 dp) and footer (38 dp) heights are fixed, so `dp` keeps text
-  from clipping under large system fonts.
+  bitmaps generated by `WidgetBitmaps`; rows and grids are added dynamically via
+  `removeAllViews`/`addView` (`widget_row.xml` for 1 column, `widget_grid_row.xml` with 4 fixed
+  cells for 2–4 columns). Covers are 120×160 px in rows and 84×112 px in the grid.
+- **Widget text in `dp`**: row (50 dp), grid row (44 dp) and footer (38 dp) heights are fixed,
+  so `dp` keeps text from clipping under large system fonts.
+- **App theme**: palette in `values/colors.xml` (near-black/gray with white text) and the same
+  scheme in the adaptive icon. The widget keeps its own customizable presets.
 - **Per-widget theme**: `WidgetTheme.kt` holds presets and color/contrast math
   (`ThemeResolver`), shared by the widget and its live preview.
 - **R8 + shrinkResources** strip unused code from the release build.
@@ -216,18 +230,18 @@ On Linux/macOS use `./gradlew` with the same task names.
 
 | Variant | File | Approx. size | Notes |
 |---|---|---|---|
-| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~0.9 MB | Signed with the debug key; installable |
-| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~89 KB | **Unsigned**; sign before installing |
+| Debug | `app/build/outputs/apk/debug/app-debug.apk` | ~1.0 MB | Signed with the debug key; installable |
+| Release | `app/build/outputs/apk/release/app-release-unsigned.apk` | ~96 KB | **Unsigned**; sign before installing |
 
 ## Tests and quality
 
-**16 JVM tests** (JUnit 4), all passing:
+**20 JVM tests** (JUnit 4), all passing:
 
 | Suite | Tests | Coverage |
 |---|---|---|
 | `ProgressRulesTest` | 6 | Floored percentage and 100% exception, clamped step, duration, subtitles per unit in pt and en, validation errors |
 | `WidgetThemeTest` | 6 | Auto text contrast, transparency, manual tone, color on accent, color math |
-| `WidgetRendererLayoutTest` | 4 | Row count and footer visibility for each available height |
+| `WidgetRendererLayoutTest` | 8 | 1–4 columns, compact header on tight grids, footer visibility, title/bar cut-off by cell width |
 
 - `lintDebug`: **0 errors** (remaining warnings are cosmetic).
 - The release APK was inspected with `aapt2`/`dexdump`: no permissions, R8-kept components,
@@ -259,6 +273,8 @@ To have Gradle produce a signed release, configure `signingConfigs` in
   emulator was installed. Debug/release builds, JVM tests, lint and APK inspection were
   verified. Manual checks still recommended: add/resize the widget in the launcher, `−/+`
   taps, cover picker and color picker.
+- Movies and Podcasts items created in v1.0.0 are deleted when upgrading to v1.0.1 (no backup,
+  by privacy design).
 - The form keeps typed input across rotation (`configChanges`); if the process is killed in
   the background, unsaved edits are lost.
 - UI is only in Portuguese (pt-BR) and English (en).

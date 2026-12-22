@@ -15,12 +15,8 @@
     <string name="category_books_singular">Book</string>
     <string name="category_games">Games</string>
     <string name="category_games_singular">Game</string>
-    <string name="category_movies">Movies</string>
-    <string name="category_movies_singular">Movie</string>
     <string name="category_series">Series</string>
     <string name="category_series_singular">Series</string>
-    <string name="category_podcasts">Podcasts</string>
-    <string name="category_podcasts_singular">Podcast</string>
 
     <!-- Progress units -->
     <string name="unit_pages_label">Pages</string>
@@ -131,7 +127,7 @@
     <string name="preset_rose">Rosé</string>
     <string name="preset_paper">Paper</string>
     <string name="sample_book_title">The Name of the Wind</string>
-    <string name="sample_movie_title">Dune: Part Two</string>
+    <string name="sample_series_title">Severance</string>
 
     <!-- Color picker -->
     <string name="color_picker_title">Pick a color</string>

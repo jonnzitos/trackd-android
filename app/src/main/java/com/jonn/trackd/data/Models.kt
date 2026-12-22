@@ -14,9 +14,7 @@ enum class MediaCategory(
 ) {
     BOOKS(R.string.category_books, R.string.category_books_singular, 0x7B5E57, ProgressUnit.PAGES),
     GAMES(R.string.category_games, R.string.category_games_singular, 0x4F5D95, ProgressUnit.MINUTES),
-    MOVIES(R.string.category_movies, R.string.category_movies_singular, 0x9C3B3B, ProgressUnit.MINUTES),
-    SERIES(R.string.category_series, R.string.category_series_singular, 0x6A4C93, ProgressUnit.EPISODES),
-    PODCASTS(R.string.category_podcasts, R.string.category_podcasts_singular, 0x1F6F78, ProgressUnit.EPISODES);
+    SERIES(R.string.category_series, R.string.category_series_singular, 0x6A4C93, ProgressUnit.EPISODES);
 
     companion object {
         fun fromKey(key: String?): MediaCategory =

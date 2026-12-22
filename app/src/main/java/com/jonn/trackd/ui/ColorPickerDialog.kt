@@ -26,7 +26,7 @@ object ColorPickerDialog {
         val hex = view.findViewById<EditText>(R.id.picker_hex)
 
         val accent = ColorStateList.valueOf(activity.getColor(R.color.accent))
-        val track = ColorStateList.valueOf(0x40FFF4F1)
+        val track = ColorStateList.valueOf(0x40FFFFFF)
         listOf(hue, saturation, brightness).forEach {
             it.progressTintList = accent
             it.thumbTintList = accent
@@ -42,7 +42,7 @@ object ColorPickerDialog {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 12f * activity.resources.displayMetrics.density
                 setColor(current)
-                setStroke((1f * activity.resources.displayMetrics.density).roundToInt(), 0x40FFF4F1)
+                setStroke((1f * activity.resources.displayMetrics.density).roundToInt(), 0x40FFFFFF)
             }
         }
 

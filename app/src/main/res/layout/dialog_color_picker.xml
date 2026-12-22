@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:hint="#4B1018"
+                android:hint="#F2F2F2"
                 android:inputType="textCapCharacters|textNoSuggestions"
                 android:maxLength="7"
                 android:paddingTop="10dp"

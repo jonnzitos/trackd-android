@@ -234,7 +234,7 @@ class WidgetConfigActivity : Activity() {
                 setColor(0xFF000000.toInt() or rgb)
                 setStroke(
                     if (selected) dp(2f) else dp(1f),
-                    if (selected) getColor(R.color.text_primary) else 0x40FFF4F1
+                    if (selected) getColor(R.color.text_primary) else 0x40FFFFFF
                 )
             }
         }
@@ -348,8 +348,8 @@ class WidgetConfigActivity : Activity() {
             unit = ProgressUnit.MINUTES, total = 12000, current = 2400, step = 30, status = MediaStatus.ACTIVE
         ),
         MediaItem(
-            id = -3L, title = getString(R.string.sample_movie_title), category = MediaCategory.MOVIES,
-            unit = ProgressUnit.PERCENT, total = 100, current = 45, step = 5, status = MediaStatus.ACTIVE
+            id = -3L, title = getString(R.string.sample_series_title), category = MediaCategory.SERIES,
+            unit = ProgressUnit.EPISODES, total = 10, current = 4, step = 1, status = MediaStatus.ACTIVE
         ),
         MediaItem(
             id = -4L, title = "Andor", category = MediaCategory.SERIES,

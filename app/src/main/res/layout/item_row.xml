@@ -57,7 +57,7 @@
                 android:layout_marginTop="9dp"
                 android:indeterminate="false"
                 android:max="100"
-                android:progressBackgroundTint="#40FFF4F1"
+                android:progressBackgroundTint="#40FFFFFF"
                 android:progressTint="@color/accent" />
         </LinearLayout>
     </LinearLayout>
